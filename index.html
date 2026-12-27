@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="theme-color" content="#033951" />
+  <meta name="description"
+    content="Keep a log of the games you have completed, stored in a GitHub repository or a local folder." />
+  <title>Klearoku</title>
+  <link rel="preload" href="./assets/fonts/Sora-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/Manrope-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/cards.css" />
+  <link rel="stylesheet" href="./styles/menu.css" />
+  <link rel="stylesheet" href="./styles/modals.css" />
+  <link rel="stylesheet" href="./styles/game-form.css" />
+  <link rel="stylesheet" href="./styles/pickers.css" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-maskable-512.png" />
+  <script type="module" src="./scripts/main.js"></script>
+</head>
+
+<body>
+  <noscript>
+    <p>Klearoku requires JavaScript to run.</p>
+  </noscript>
+
+  <header id="pageHeader" class="brand-logo">
+    <img class="brand-logo-icon" src="./assets/icons/icon.svg" alt="" />
+    <h1 class="brand-logo-text">Klearoku</h1>
+  </header>
+
+  <main id="pageMain">
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden>
+      <span id="statusMessage" class="status-message"></span>
+      <button type="button" id="dismissBannerButton" class="banner-close">Close</button>
+    </div>
+
+    <section id="connectSection" class="connect-wrap" aria-label="Connection">
+      <form id="connectForm" class="connect-card" aria-label="Connect GitHub repository or local folder">
+        <h2>Connect Library</h2>
+        <p>Choose a local folder or connect a private GitHub repository to manage your completed games.</p>
+
+        <div id="connectError" class="error-box connect-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="repoInput">Repository (owner/repo)</label>
+          <input id="repoInput" type="text" autocomplete="username" placeholder="owner/private-repo" />
+        </div>
+
+        <div class="field">
+          <label for="tokenInput">GitHub Token</label>
+          <input id="tokenInput" type="password" autocomplete="current-password" placeholder="github_pat_..." />
+        </div>
+
+        <div class="checkbox-row toggle-row-spaced">
+          <label class="checkbox-label" for="rememberGithubConnectCheckbox">
+            <input id="rememberGithubConnectCheckbox" type="checkbox" />
+            <span>Remember source</span>
+          </label>
+        </div>
+
+        <button type="submit" id="connectGithubButton" class="full-width">Connect GitHub</button>
+
+        <div class="divider">or</div>
+
+        <div id="localFolderError" class="error-box local-folder-error" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="localFolderInput">Local folder</label>
+          <input id="localFolderInput" type="text" readonly placeholder="Click to choose a local folder" />
+        </div>
+
+        <div class="checkbox-row toggle-row-spaced">
+          <label class="checkbox-label" for="rememberLocalConnectCheckbox">
+            <input id="rememberLocalConnectCheckbox" type="checkbox" />
+            <span>Remember source</span>
+          </label>
+        </div>
+
+        <button type="button" id="pickFolderButton" class="secondary full-width">Use local folder</button>
+      </form>
+    </section>
+
+    <section id="gamesSection" aria-label="Completed games" hidden>
+      <div id="gamesTimeline" class="games-timeline"></div>
+    </section>
+
+    <button id="modeToggleFab" type="button" class="fab fab-mode" aria-label="Edit mode" aria-pressed="false" hidden>
+      <span class="fab-icon icon-mask icon-edit" aria-hidden="true"></span>
+    </button>
+    <button id="addGameFab" type="button" class="fab fab-add" aria-label="Add completed game" hidden>
+      <span class="fab-icon icon-mask icon-add" aria-hidden="true"></span>
+    </button>
+    <button id="menuFab" type="button" class="fab fab-menu" aria-label="Source actions" aria-expanded="false" hidden>
+      <span class="fab-icon icon-mask icon-menu" aria-hidden="true"></span>
+    </button>
+
+    <div id="sourceMenu" class="source-menu" role="dialog" aria-label="Source actions" hidden>
+      <div class="source-group">
+        <div class="source-row">
+          <span id="githubSourceBadge" class="source-badge" title="GitHub">
+            <span class="source-icon icon-mask icon-cloud" aria-hidden="true"></span>
+            <span id="githubSourceDot" class="source-dot status-disconnected" aria-hidden="true"></span>
+            <span id="githubSourceText" class="source-badge-text"><span class="visually-hidden">GitHub: </span>Not connected</span>
+          </span>
+          <button id="disconnectGithubButton" type="button" class="danger compact-btn icon-only-btn"
+            aria-label="Disconnect GitHub" title="Disconnect GitHub">
+            <span class="btn-icon icon-mask icon-logout" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="menuGithubConnect" class="menu-connect-box" hidden>
+          <input id="menuRepoInput" type="text" placeholder="owner/private-repo" autocomplete="off"
+            aria-label="Repository (owner/repo)" />
+          <input id="menuTokenInput" type="password" placeholder="github_pat_..." autocomplete="off"
+            aria-label="GitHub Token" />
+          <div class="checkbox-row">
+            <label class="checkbox-label menu-checkbox-label" for="rememberGithubMenuCheckbox">
+              <input id="rememberGithubMenuCheckbox" type="checkbox" />
+              <span>Remember source</span>
+            </label>
+          </div>
+          <button id="menuConnectGithubButton" type="button" class="secondary full-width menu-action-btn">Add
+            GitHub</button>
+        </div>
+      </div>
+
+      <div class="source-group">
+        <div class="source-row">
+          <span id="localSourceBadge" class="source-badge" title="Local">
+            <span class="source-icon icon-mask icon-folder" aria-hidden="true"></span>
+            <span id="localSourceDot" class="source-dot status-disconnected" aria-hidden="true"></span>
+            <span id="localSourceText" class="source-badge-text"><span class="visually-hidden">Local: </span>Not connected</span>
+          </span>
+          <button id="disconnectLocalButton" type="button" class="danger compact-btn icon-only-btn"
+            aria-label="Disconnect local folder" title="Disconnect local folder">
+            <span class="btn-icon icon-mask icon-logout" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="menuLocalConnect" class="menu-connect-box" hidden>
+          <input id="menuLocalFolderInput" type="text" readonly placeholder="Click to choose a local folder"
+            aria-label="Local folder" />
+          <div class="checkbox-row">
+            <label class="checkbox-label menu-checkbox-label" for="rememberLocalMenuCheckbox">
+              <input id="rememberLocalMenuCheckbox" type="checkbox" />
+              <span>Remember source</span>
+            </label>
+          </div>
+          <button id="menuAddLocalButton" type="button" class="secondary full-width menu-action-btn">Add local
+            folder</button>
+        </div>
+      </div>
+
+      <div id="menuError" class="error-box" role="alert" hidden></div>
+
+      <button id="autoSyncToggle" type="button" role="switch" aria-checked="true" aria-label="Auto Sync"
+        class="secondary full-width menu-action-btn auto-sync-btn">
+        <span class="btn-icon icon-mask icon-sync-on" aria-hidden="true"></span>
+        <span>Auto Sync</span>
+      </button>
+      <button id="downloadBackupButton" type="button" class="secondary full-width menu-action-btn">
+        <span class="btn-icon icon-mask icon-download" aria-hidden="true"></span>
+        <span>Download folder</span>
+      </button>
+      <button id="disconnectButton" type="button" class="danger full-width menu-action-btn">
+        <span class="btn-icon icon-mask icon-logout" aria-hidden="true"></span>
+        <span>Disconnect all</span>
+      </button>
+    </div>
+
+    <input id="imagePicker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+  </main>
+
+  <div id="screenshotViewerModal" class="screenshot-viewer-backdrop" hidden role="dialog" aria-modal="true"
+    aria-label="Game screenshot" tabindex="-1">
+    <div id="screenshotViewerCard" class="screenshot-viewer-card">
+      <img id="screenshotViewerImg" class="screenshot-viewer-img" alt="" draggable="false" />
+    </div>
+  </div>
+
+  <div id="gameModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Completed game">
+    <div class="modal-card">
+      <form id="gameForm" class="game-form">
+        <div id="screenshotPreview" class="screenshot-16x9 screenshot-preview"></div>
+
+        <div class="field">
+          <label for="titleInput">Game</label>
+          <input id="titleInput" type="text" placeholder="Game title" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label id="platformLabel" for="platformSelect">Platform</label>
+            <select id="platformSelect"></select>
+          </div>
+          <div class="field">
+            <label id="dateLabel" for="dateInput">Date</label>
+            <input id="dateInput" type="date" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="deleteGameButton" class="danger">Delete</button>
+          <div class="modal-actions-right">
+            <button type="button" id="cancelModalButton" class="secondary">Cancel</button>
+            <button type="submit" id="saveGameButton">Save</button>
+          </div>
+        </div>
+
+        <div id="modalError" class="error-box modal-error" role="alert" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop confirm-layer" hidden role="dialog" aria-modal="true"
+    aria-labelledby="confirmTitle">
+    <div class="modal-card confirm-card">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p id="confirmMessage" class="confirm-text"></p>
+      <div id="confirmActions" class="confirm-actions"></div>
+    </div>
+  </div>
+
+  <div id="busyOverlay" class="busy-overlay" hidden role="status" aria-live="polite">
+    <div id="busyLabel" class="busy-box">Saving...</div>
+  </div>
+</body>
+
+</html>

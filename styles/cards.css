@@ -1,0 +1,139 @@
+.game-card {
+  width: 100%;
+  background: var(--surface);
+  padding: var(--spacing-m);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  & * {
+    cursor: pointer;
+  }
+
+  &:not([role="button"]) {
+    cursor: default;
+
+    & * {
+      cursor: default;
+    }
+  }
+
+  &[aria-disabled="true"] {
+    cursor: progress;
+
+    & * {
+      cursor: progress;
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: var(--shadow-lift);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    --card-lift-scale: 1.04;
+    transition: transform var(--duration-base) var(--easing-out), box-shadow var(--duration-base) var(--easing-out);
+
+    &:focus-visible {
+      transform: scale(var(--card-lift-scale));
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        transform: scale(var(--card-lift-scale));
+      }
+    }
+  }
+}
+
+.screenshot-16x9 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-muted);
+  overflow: hidden;
+  border-radius: var(--radius-m);
+
+  & img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+  }
+}
+
+.game-title {
+  font-size: var(--text-l);
+  font-weight: var(--weight-semibold);
+  margin: var(--spacing-m) 0 var(--spacing-s);
+  padding: 0 var(--spacing-xs);
+  font-family: var(--font-display);
+  overflow-wrap: anywhere;
+
+  .game-card.text-only & {
+    margin-top: var(--spacing-xs);
+  }
+}
+
+.game-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-s);
+  padding: 0 var(--spacing-xs);
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  font-weight: var(--weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  padding: var(--spacing-xs) var(--spacing-m);
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+
+  &.platform-pc {
+    background: var(--platform-pc);
+    color: var(--on-platform);
+  }
+
+  &.platform-switch {
+    background: var(--platform-switch);
+    color: var(--on-platform);
+  }
+
+  &.platform-nds {
+    background: var(--platform-nds);
+    color: var(--on-platform);
+  }
+
+  &.platform-3ds {
+    background: var(--platform-3ds);
+    color: var(--on-platform);
+  }
+
+  &.date-pill {
+    margin-left: auto;
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+}
+
+.empty-state {
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--radius-m);
+  padding: var(--spacing-xl) var(--spacing-l);
+  text-align: center;
+  color: var(--text-muted);
+}

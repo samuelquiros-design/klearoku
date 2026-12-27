@@ -1,0 +1,132 @@
+/* ---- Screenshot viewer ---- */
+
+.screenshot-viewer-backdrop {
+  --viewer-img-width: min(calc(100vw - 2 * var(--spacing-m) - 2 * var(--spacing-m)),
+      calc((100dvh - 2 * var(--spacing-m) - 2 * var(--spacing-m)) * 16 / 9));
+  --viewer-img-height: min(calc(100dvh - 2 * var(--spacing-m) - 2 * var(--spacing-m)),
+      calc((100vw - 2 * var(--spacing-m) - 2 * var(--spacing-m)) * 9 / 16));
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-viewer);
+  background: var(--overlay-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-m);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.screenshot-viewer-card {
+  --tilt-max: 8deg;
+  --tilt-perspective: calc((var(--viewer-img-width) + 2 * var(--spacing-m)) * 2);
+  --tilt-shrink: 0.05;
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --tilt-strength: 0;
+  padding: var(--spacing-m);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+
+  &.is-tilting {
+    transform: perspective(var(--tilt-perspective)) rotateX(calc(var(--tilt-y) * var(--tilt-max) * -1)) rotateY(calc(var(--tilt-x) * var(--tilt-max))) scale(calc(1 - var(--tilt-strength) * var(--tilt-shrink)));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-slow) var(--easing-out);
+
+    &.is-tilting {
+      transition-duration: var(--duration-quick);
+      will-change: transform;
+    }
+  }
+}
+
+.screenshot-viewer-img {
+  width: var(--viewer-img-width);
+  height: var(--viewer-img-height);
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: var(--surface-muted);
+  border-radius: var(--radius-m);
+  display: block;
+}
+
+/* ---- Modal shell ---- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--overlay-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-m);
+
+  &.confirm-layer {
+    z-index: var(--z-confirm);
+  }
+}
+
+.modal-card {
+  width: 100%;
+  --modal-max-width: 37.5rem;
+  --modal-max-height: 92dvh;
+  max-width: var(--modal-max-width);
+  max-height: var(--modal-max-height);
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius-dialog);
+  padding: var(--spacing-l);
+}
+
+.confirm-card {
+  --modal-max-width: 28.75rem;
+
+  & h2 {
+    font-size: var(--text-l);
+    font-weight: var(--weight-semibold);
+    margin: 0 0 var(--spacing-s);
+  }
+}
+
+.confirm-text {
+  margin: 0 0 var(--spacing-m);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-s);
+  flex-wrap: wrap;
+}
+
+/* ---- Busy overlay ---- */
+
+.busy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-busy);
+  background: var(--overlay-bg-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-m);
+  cursor: wait;
+}
+
+.busy-box {
+  font-weight: var(--weight-medium);
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: var(--spacing-m) var(--spacing-l);
+  border-radius: var(--radius-l);
+}
