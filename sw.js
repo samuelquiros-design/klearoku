@@ -1,4 +1,4 @@
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 const CACHE_PREFIX = "klearoku-v";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const HTTP_OK = 200;
